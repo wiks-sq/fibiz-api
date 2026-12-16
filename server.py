@@ -55,10 +55,12 @@ def lookup(bid):
     cache[bid] = (time.time() + 3600, out)
     if len(cache) > 5000: cache.clear()
     return 200, out
-def ip_of(h): return h.headers.get("X-Forwarded-For", h.client_address[0]).split(",")[0].strip()
+def ip_of(h): return h.headers.get("X-Forwarded-For", h.client_address[0]).split(",")[-1].strip()
 def allow(ip):
     day = time.strftime("%Y-%m-%d", time.gmtime())
     with lock, sqlite3.connect(DB) as c:
+        c.execute("create table if not exists d(day text primary key, ips int, n int)")
+        c.execute("insert or replace into d select day,count(*),sum(n) from u where day<>? group by day", (day,))
         c.execute("delete from u where day<>?", (day,))
         c.execute("insert into u values(?,?,1) on conflict(ip,day) do update set n=n+1", (ip, day))
         return c.execute("select n from u where ip=? and day=?", (ip, day)).fetchone()[0] <= FREE_PER_DAY
@@ -68,6 +70,9 @@ class H(BaseHTTPRequestHandler):
         if not isinstance(body, bytes): body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code); self.send_header("Content-Type", ct + "; charset=utf-8")
         self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def do_HEAD(self):
+        ok = urllib.parse.urlparse(self.path).path.rstrip("/").endswith("/fiapi")
+        self.send_response(200 if ok else 405); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers()
     def do_GET(self):
         p = urllib.parse.urlparse(self.path).path; p = p[p.index("/fiapi") + 6:] if "/fiapi" in p else p
         if p in ("", "/"): return self.send(200, PAGE, "text/html")
