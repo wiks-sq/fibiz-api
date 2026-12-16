@@ -12,4 +12,12 @@ GET /fiapi/v1/validate/viite/1234561
 GET /fiapi/v1/validate/hetu/131052-308T  # checksum only, nothing stored
 ```
 
+Auth: none. CORS: `Access-Control-Allow-Origin: *`.
+
+```sh
+curl https://gigs.marginnotes.me/fiapi/v1/company/0112038-9
+```
+
+Company data: [PRH open data](https://avoindata.prh.fi/) (CC BY 4.0). Code: MIT.
+
 Self-host: `python3 server.py` (stdlib only, port 8101). Need higher limits? Open an issue.
