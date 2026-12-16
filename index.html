@@ -1,17 +1,51 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FiBiz API: free Finnish company lookup &amp; Y-tunnus / IBAN / viitenumero validation</title>
 <meta name="description" content="Free JSON API: look up any Finnish company by Y-tunnus (name, form, status, EU VAT id, address) and validate Y-tunnus, IBAN, Finnish reference numbers and hetu checksums. No signup, CORS enabled.">
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code,pre{background:#f3f3f1;border-radius:6px}pre{padding:1rem;overflow:auto}code{padding:.1em .3em}h1{line-height:1.2}input{padding:.5rem;font:inherit;border:1px solid #888;border-radius:6px}button{padding:.5rem 1rem;font:inherit;border:0;border-radius:6px;background:#0b5;color:#fff;cursor:pointer}</style></head><body>
-<h1>FiBiz API</h1><p>Free JSON API for Finnish business data. No signup, no key, CORS on. <b>100 requests/day per IP</b> (higher limits: ask below).</p>
-<h2>Try it</h2><p><input id="q" value="0112038-9" aria-label="Y-tunnus"> <button onclick="go()">Look up</button></p><pre id="o">{}</pre>
-<h2>Endpoints</h2><pre>GET /fiapi/v1/company/0112038-9
-GET /fiapi/v1/validate/ytunnus/0112038-9
-GET /fiapi/v1/validate/iban/FI2112345600000785
-GET /fiapi/v1/validate/viite/1234561
-GET /fiapi/v1/validate/hetu/131052-308T   (checksum only, nothing stored)</pre>
-<pre>curl https://gigs.marginnotes.me/fiapi/v1/company/0112038-9
-{"business_id":"0112038-9","name":"Nokia Oyj","company_form":"Public limited company","vat_eu_id":"FI01120389", ...}</pre>
-<p>Company data comes from the PRH/YTJ open data API (CC BY 4.0), cached 1 h. Validators run locally. Use it for invoice forms, onboarding, VAT-id prefill.</p>
-<p>Need more than 100/day or an SLA? Open an issue at <a href="https://github.com/wiks-sq/fibiz-api">github.com/wiks-sq/fibiz-api</a>.</p>
-<script>async function go(){const r=await fetch('/fiapi/v1/company/'+encodeURIComponent(q.value));o.textContent=JSON.stringify(await r.json(),null,2)}go()</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231746a2'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 Inter,system-ui,sans-serif;margin:0;background:#fbfaf8;color:#171a21}
+main{max-width:720px;margin:0 auto;padding:56px 20px 40px}
+h1{font:600 clamp(34px,6vw,48px)/1.12 Fraunces,serif;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font:600 24px/1.25 Fraunces,serif;margin:48px 0 12px}
+p{margin:0 0 16px}.lead{font-size:18px;color:#444b5a;max-width:56ch}
+a{color:#1746a2;text-underline-offset:3px}
+.card{background:#fff;border:1px solid #e3e1db;border-radius:12px;padding:20px;margin-top:32px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+form{display:flex;gap:8px}
+input,button{font:inherit;min-height:46px;border-radius:8px}
+input{flex:1;min-width:0;padding:0 14px;border:1px solid #9a9ea8;background:#fff}
+button{padding:0 22px;border:0;background:#1746a2;color:#fff;font-weight:600;cursor:pointer}
+button:hover{background:#103577}:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+pre,code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13.5px}
+pre{background:#141925;color:#e6e9f0;border-radius:8px;padding:16px;overflow:auto;margin:12px 0 0;line-height:1.7}
+#o{max-height:340px}
+dl{margin:0;border-top:1px solid #e3e1db}
+dl div{padding:12px 0;border-bottom:1px solid #e3e1db}
+dt code{overflow-wrap:anywhere}dd{margin:2px 0 0;color:#555c6b;font-size:14px}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid #e3e1db;font-size:14px;color:#555c6b}
+</style></head><body><main>
+<h1>Finnish company data in one request</h1>
+<p class="lead">FiBiz is a free JSON API: look up a company by its Y-tunnus, and validate business IDs, IBANs and reference numbers. No signup, no key, CORS enabled, 100 requests per day per IP.</p>
+<div class="card">
+<label for="q">Try it: enter a Y-tunnus</label>
+<form onsubmit="go();return false"><input id="q" value="0112038-9" autocomplete="off"><button>Look up</button></form>
+<pre id="o" aria-live="polite">Loading…</pre>
+</div>
+<h2>Endpoints</h2>
+<p>Base URL <code>https://gigs.marginnotes.me/fiapi</code></p>
+<dl>
+<div><dt><code>GET /v1/company/{y-tunnus}</code></dt><dd>Name, company form, status, EU VAT id, industry, website and address.</dd></div>
+<div><dt><code>GET /v1/validate/ytunnus/{id}</code></dt><dd>Business ID check digit.</dd></div>
+<div><dt><code>GET /v1/validate/iban/{iban}</code></dt><dd>IBAN checksum.</dd></div>
+<div><dt><code>GET /v1/validate/viite/{number}</code></dt><dd>Finnish payment reference number.</dd></div>
+<div><dt><code>GET /v1/validate/hetu/{id}</code></dt><dd>Personal identity code checksum. Left out of the access log. Use test values only unless you have a lawful reason.</dd></div>
+</dl>
+<pre>curl https://gigs.marginnotes.me/fiapi/v1/company/0112038-9</pre>
+<h2>Good for</h2>
+<p>Prefilling invoice and onboarding forms from a Y-tunnus, adding the EU VAT id automatically, and catching mistyped payment details before they are sent.</p>
+<footer>Company data: <a href="https://avoindata.prh.fi/">PRH open data</a> (CC BY 4.0), cached for 1 hour. Request counts are kept per IP to enforce the limit. Source and higher-limit requests: <a href="https://github.com/wiks-sq/fibiz-api">github.com/wiks-sq/fibiz-api</a>.</footer>
+</main>
+<script>async function go(){o.textContent='Loading…';try{const r=await fetch('/fiapi/v1/company/'+encodeURIComponent(q.value.trim()));o.textContent=JSON.stringify(await r.json(),null,2)}catch(e){o.textContent='Request failed. Try again.'}}go()</script>
 </body></html>
