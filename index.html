@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FiBiz API: free Finnish company lookup &amp; Y-tunnus / IBAN / viitenumero validation</title>
+<meta name="description" content="Free JSON API: look up any Finnish company by Y-tunnus (name, form, status, EU VAT id, address) and validate Y-tunnus, IBAN, Finnish reference numbers and hetu checksums. No signup, CORS enabled.">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code,pre{background:#f3f3f1;border-radius:6px}pre{padding:1rem;overflow:auto}code{padding:.1em .3em}h1{line-height:1.2}input{padding:.5rem;font:inherit;border:1px solid #888;border-radius:6px}button{padding:.5rem 1rem;font:inherit;border:0;border-radius:6px;background:#0b5;color:#fff;cursor:pointer}</style></head><body>
+<h1>FiBiz API</h1><p>Free JSON API for Finnish business data. No signup, no key, CORS on. <b>100 requests/day per IP</b> (higher limits: ask below).</p>
+<h2>Try it</h2><p><input id="q" value="0112038-9" aria-label="Y-tunnus"> <button onclick="go()">Look up</button></p><pre id="o">{}</pre>
+<h2>Endpoints</h2><pre>GET /fiapi/v1/company/0112038-9
+GET /fiapi/v1/validate/ytunnus/0112038-9
+GET /fiapi/v1/validate/iban/FI2112345600000785
+GET /fiapi/v1/validate/viite/1234561
+GET /fiapi/v1/validate/hetu/131052-308T   (checksum only, nothing stored)</pre>
+<pre>curl https://gigs.marginnotes.me/fiapi/v1/company/0112038-9
+{"business_id":"0112038-9","name":"Nokia Oyj","company_form":"Public limited company","vat_eu_id":"FI01120389", ...}</pre>
+<p>Company data comes from the PRH/YTJ open data API (CC BY 4.0), cached 1 h. Validators run locally. Use it for invoice forms, onboarding, VAT-id prefill.</p>
+<p>Need more than 100/day or an SLA? Open an issue at <a href="https://github.com/wiks-sq/fibiz-api">github.com/wiks-sq/fibiz-api</a>.</p>
+<script>async function go(){const r=await fetch('/fiapi/v1/company/'+encodeURIComponent(q.value));o.textContent=JSON.stringify(await r.json(),null,2)}go()</script>
+</body></html>
